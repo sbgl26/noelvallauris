@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Tombola de Noël - Urban Jump Vallauris</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --orange-uj: #ed7019;
+            --orange-hover: #fba700;
+            --rouge-noel: #c41e3a;
+            --vert-noel: #228b22;
+            --or-noel: #ffd700;
+            --blanc-neige: #f8fafc;
+            --texte: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Flocons de neige animés */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            z-index: 10;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--orange-uj);
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            max-width: 160px;
+            height: auto;
+        }
+
+        .christmas-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--orange-uj);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(237, 112, 25, 0.4);
+        }
+
+        /* Barre de progression */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--orange-uj);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: var(--orange-uj);
+            transform: scale(1.2);
+        }
+
+        .step-dot.completed {
+            background: var(--vert-noel);
+        }
+
+        /* Slides du formulaire */
+        .form-slides {
+            position: relative;
+            overflow: hidden;
+            min-height: 280px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+
+        .slide-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--texte);
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--orange-uj);
+            box-shadow: 0 0 0 4px rgba(237, 112, 25, 0.15);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Boutons de navigation */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-next {
+            background: var(--orange-uj);
+            color: white;
+            box-shadow: 0 4px 15px rgba(237, 112, 25, 0.4);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 112, 25, 0.5);
+        }
+
+        .btn-next:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-submit {
+            background: var(--orange-uj);
+            color: white;
+            box-shadow: 0 4px 15px rgba(237, 112, 25, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(237, 112, 25, 0.5);
+        }
+
+        /* Instagram section */
+        .instagram-section {
+            text-align: center;
+        }
+
+        .instagram-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #E1306C;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(225, 48, 108, 0.4);
+        }
+
+        .instagram-link:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(225, 48, 108, 0.5);
+        }
+
+        .instagram-link svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .instagram-input-group {
+            position: relative;
+        }
+
+        .instagram-prefix {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .instagram-input-group input {
+            padding-left: 32px;
+            text-align: left;
+        }
+
+        /* Message de confirmation */
+        .success-slide {
+            text-align: center;
+        }
+
+        .success-icon {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--vert-noel);
+            margin-bottom: 10px;
+        }
+
+        .success-text {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Loader */
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Message d'erreur */
+        .error-msg {
+            color: var(--rouge-noel);
+            font-size: 13px;
+            margin-top: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Honeypot */
+        .honeypot {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .card {
+                padding: 30px 25px;
+            }
+            
+            .slide-title {
+                font-size: 18px;
+            }
+
+            .christmas-badge {
+                font-size: 12px;
+                padding: 6px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Flocons de neige -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <div class="container">
+        <div class="card">
+            <div class="logo-container">
+                <img src="logo.png" alt="Urban Jump" class="logo">
+                <div class="christmas-badge">
+                    Tombola de Noël
+                </div>
+            </div>
+
+            <!-- Barre de progression -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-dot" data-step="3"></div>
+                    <div class="step-dot" data-step="4"></div>
+                    <div class="step-dot" data-step="5"></div>
+                </div>
+            </div>
+
+            <form id="tombolaForm">
+                <!-- Honeypot anti-bot -->
+                <div class="honeypot">
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="form-slides">
+                    <!-- Slide 1: Prénom -->
+                    <div class="slide active" data-slide="1">
+                        <h2 class="slide-title">Comment tu t'appelles ?</h2>
+                        <div class="form-group">
+                            <input type="text" id="prenom" name="prenom" placeholder="Ton prénom" required autocomplete="given-name">
+                            <p class="error-msg" id="error-prenom">Merci d'entrer ton prénom</p>
+                        </div>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn btn-next" onclick="nextSlide()">
+                                Suivant <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Nom -->
+                    <div class="slide" data-slide="2">
+                        <h2 class="slide-title">Et ton nom de famille ?</h2>
+                        <div class="form-group">
+                            <input type="text" id="nom" name="nom" placeholder="Ton nom" required autocomplete="family-name">
+                            <p class="error-msg" id="error-nom">Merci d'entrer ton nom</p>
+                        </div>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn btn-back" onclick="prevSlide()">
+                                <span>←</span> Retour
+                            </button>
+                            <button type="button" class="btn btn-next" onclick="nextSlide()">
+                                Suivant <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Email -->
+                    <div class="slide" data-slide="3">
+                        <h2 class="slide-title">Ton adresse email ?</h2>
+                        <div class="form-group">
+                            <input type="email" id="email" name="email" placeholder="ton@email.com" required autocomplete="email">
+                            <p class="error-msg" id="error-email">Merci d'entrer un email valide</p>
+                        </div>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn btn-back" onclick="prevSlide()">
+                                <span>←</span> Retour
+                            </button>
+                            <button type="button" class="btn btn-next" onclick="nextSlide()">
+                                Suivant <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slide 4: Téléphone -->
+                    <div class="slide" data-slide="4">
+                        <h2 class="slide-title">Ton numéro de téléphone ?</h2>
+                        <div class="form-group">
+                            <input type="tel" id="telephone" name="telephone" placeholder="06 12 34 56 78" required autocomplete="tel">
+                            <p class="error-msg" id="error-telephone">Merci d'entrer un numéro valide</p>
+                        </div>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn btn-back" onclick="prevSlide()">
+                                <span>←</span> Retour
+                            </button>
+                            <button type="button" class="btn btn-next" onclick="nextSlide()">
+                                Suivant <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slide 5: Instagram -->
+                    <div class="slide" data-slide="5">
+                        <h2 class="slide-title">Ton compte Instagram ?</h2>
+                        <div class="instagram-section">
+                            <a href="https://www.instagram.com/urban_jump_vallauris/" target="_blank" class="instagram-link">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                </svg>
+                                Suivre @urban_jump_vallauris
+                            </a>
+                            <div class="form-group">
+                                <div class="instagram-input-group">
+                                    <span class="instagram-prefix">@</span>
+                                    <input type="text" id="instagram" name="instagram" placeholder="ton_pseudo_insta">
+                                </div>
+                                <p class="error-msg" id="error-instagram"></p>
+                            </div>
+                        </div>
+                        <div class="nav-buttons">
+                            <button type="button" class="btn btn-back" onclick="prevSlide()">
+                                <span>←</span> Retour
+                            </button>
+                            <button type="submit" class="btn btn-next btn-submit" id="submitBtn">
+                                Participer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slide 6: Confirmation -->
+                    <div class="slide" data-slide="6">
+                        <div class="success-slide">
+                            <div class="success-icon">
+                                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#228b22" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9 12l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                            <h2 class="success-title">Merci pour ta participation !</h2>
+                            <p class="success-text">
+                                Tu es bien inscrit(e) à la tombola de Noël d'Urban Jump Vallauris !<br><br>
+                                Croise les doigts et bonne chance !
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // 🔧 CONFIGURATION - REMPLACE CETTE URL
+        // ============================================
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxL6pkBAjziZ6o0OaCMtuiqbThtKZj97KTktnLdpMAO4SZr0PgDqZWicoRa0GtHbp99/exec';
+        
+        // ============================================
+
+        let currentSlide = 1;
+        const totalSlides = 5;
+        const pageLoadTime = Date.now();
+
+        // Créer les flocons de neige
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakeChars = ['❄', '❅', '❆', '•'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowflake.style.opacity = Math.random() * 0.6 + 0.4;
+                container.appendChild(snowflake);
+            }
+        }
+
+        createSnowflakes();
+
+        // Formatage du téléphone
+        document.getElementById('telephone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) value = value.substring(0, 10);
+            e.target.value = value;
+        });
+
+        // Validation des champs
+        function validateCurrentSlide() {
+            const inputs = {
+                1: { id: 'prenom', validate: v => v.trim().length >= 2 },
+                2: { id: 'nom', validate: v => v.trim().length >= 2 },
+                3: { id: 'email', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+                4: { id: 'telephone', validate: v => /^0[1-9][0-9]{8}$/.test(v.replace(/\D/g, '')) },
+                5: { id: 'instagram', validate: () => true } // Optionnel
+            };
+
+            const field = inputs[currentSlide];
+            if (!field) return true;
+
+            const input = document.getElementById(field.id);
+            const errorMsg = document.getElementById('error-' + field.id);
+            const isValid = field.validate(input.value);
+
+            if (!isValid && currentSlide !== 5) {
+                errorMsg.classList.add('show');
+                input.style.borderColor = '#c41e3a';
+                input.focus();
+                return false;
+            } else {
+                errorMsg.classList.remove('show');
+                input.style.borderColor = '#e2e8f0';
+                return true;
+            }
+        }
+
+        // Navigation entre les slides
+        function updateProgress() {
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index + 1 === currentSlide) {
+                    dot.classList.add('active');
+                } else if (index + 1 < currentSlide) {
+                    dot.classList.add('completed');
+                }
+            });
+        }
+
+        function showSlide(slideNum) {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active', 'exit-left');
+            });
+
+            const targetSlide = document.querySelector(`[data-slide="${slideNum}"]`);
+            targetSlide.classList.add('active');
+
+            // Focus sur l'input du nouveau slide
+            setTimeout(() => {
+                const input = targetSlide.querySelector('input');
+                if (input) input.focus();
+            }, 300);
+        }
+
+        function nextSlide() {
+            if (!validateCurrentSlide()) return;
+
+            const currentSlideEl = document.querySelector(`[data-slide="${currentSlide}"]`);
+            currentSlideEl.classList.add('exit-left');
+            currentSlideEl.classList.remove('active');
+
+            currentSlide++;
+            updateProgress();
+
+            setTimeout(() => {
+                showSlide(currentSlide);
+            }, 100);
+        }
+
+        function prevSlide() {
+            if (currentSlide === 1) return;
+
+            currentSlide--;
+            updateProgress();
+            showSlide(currentSlide);
+        }
+
+        // Permet d'appuyer sur Entrée pour passer au suivant
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (currentSlide < totalSlides) {
+                        nextSlide();
+                    } else {
+                        document.getElementById('tombolaForm').dispatchEvent(new Event('submit'));
+                    }
+                }
+            });
+        });
+
+        // Soumission du formulaire
+        document.getElementById('tombolaForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Vérification anti-bot : honeypot
+            if (document.getElementById('website').value !== '') {
+                console.log('Bot détecté : honeypot');
+                return;
+            }
+
+            // Vérification anti-bot : temps minimum
+            const timeTaken = (Date.now() - pageLoadTime) / 1000;
+            if (timeTaken < 5) {
+                console.log('Bot détecté : trop rapide');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loader"></div>';
+
+            const formData = {
+                prenom: document.getElementById('prenom').value.trim(),
+                nom: document.getElementById('nom').value.trim(),
+                email: document.getElementById('email').value.trim().toLowerCase(),
+                telephone: document.getElementById('telephone').value.replace(/\D/g, ''),
+                instagram: document.getElementById('instagram').value.trim().replace('@', ''),
+                date: new Date().toLocaleString('fr-FR'),
+                submitTime: timeTaken
+            };
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    // Afficher le slide de confirmation
+                    currentSlide = 6;
+                    document.getElementById('progressFill').style.width = '100%';
+                    document.querySelectorAll('.step-dot').forEach(dot => dot.classList.add('completed'));
+                    showSlide(6);
+                } else if (result.status === 'duplicate') {
+                    alert('Cet email a déjà participé à la tombola !');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Participer';
+                } else {
+                    alert('Une erreur est survenue. Réessaie !');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Participer';
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Une erreur est survenue. Vérifie ta connexion !');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Participer';
+            }
+        });
+    </script>
+</body>
+</html>
